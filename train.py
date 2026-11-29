@@ -39,6 +39,10 @@ def main(config):
     replay_buffer = Buffer(config.buffer)
 
     print("Create envs.")
+    # Keep env-side eval count in sync with the trainer so a single
+    # `trainer.eval_episode_num=...` override (or the yaml default) controls
+    # how many eval env processes are actually spawned.
+    config.env.eval_episode_num = config.trainer.eval_episode_num
     train_envs, eval_envs, obs_space, act_space = make_envs(config.env)
 
     print("Simulate agent.")
