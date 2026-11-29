@@ -9,6 +9,7 @@ class OnlineTrainer:
         self.logger = logger
         self.train_envs = train_envs
         self.eval_envs = eval_envs
+        self.logdir = logdir
         self.steps = int(config.steps)
         self.pretrain = int(config.pretrain)
         self.eval_every = int(config.eval_every)
@@ -124,6 +125,12 @@ class OnlineTrainer:
             # Evaluation
             if self._should_eval(step) and self.eval_episode_num > 0 and self.eval_envs is not None:
                 self.eval(agent, step)
+                import torch, pathlib
+                torch.save(
+                    {"agent_state_dict": agent.state_dict(),
+                     "optims_state_dict": tools.recursively_collect_optim_state_dict(agent)},
+                    pathlib.Path(self.logdir) / "latest.pt",
+                )
             # Save metrics
             if done.any():
                 for i, d in enumerate(done):
